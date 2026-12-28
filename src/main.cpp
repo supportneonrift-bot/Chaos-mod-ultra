@@ -5,7 +5,7 @@
 using namespace geode::prelude;
 
 class $modify(ChaosPlayLayer, PlayLayer) {
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
         ChaosManager::get().resetForLevel(this);
         this->schedule(schedule_selector(ChaosPlayLayer::onChaosTick), 0.0f);
@@ -27,22 +27,14 @@ class $modify(ChaosPlayLayer, PlayLayer) {
     }
 
     void destroyPlayer(PlayerObject* player, GameObject* object) {
-        static bool s_forcingDeath = false;
-        if (s_forcingDeath) {
-            PlayLayer::destroyPlayer(player, object);
-            return;
-        }
-
         auto& chaos = ChaosManager::get();
         if (chaos.isNoclipActive()) {
             bool survived = chaos.handleNoclipCollision(this, player, object);
             if (survived) {
                 return;
             }
-
-            s_forcingDeath = true;
-            PlayLayer::destroyPlayer(player, object);
-            s_forcingDeath = false;
+            // Si no sobrevivió, handleNoclipCollision ya llamó
+            // a destroyPlayer por dentro, así que no lo llamamos de nuevo
             return;
         }
 
