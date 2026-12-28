@@ -1,0 +1,21 @@
+name: Build Geode Mod (6.2.0)
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: geode-sdk/setup-geode@v1
+        with:
+          version: v6.2.0
+      - name: Build
+        run: geode build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chaos-effects-geode-6.2.0
+          path: build/*.geode
