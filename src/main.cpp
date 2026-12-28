@@ -6,7 +6,7 @@ using namespace geode::prelude;
 
 class $modify(ChaosPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
         ChaosManager::get().resetForLevel(this);
         this->schedule(schedule_selector(ChaosPlayLayer::onChaosTick), 0.0f);
         return true;
