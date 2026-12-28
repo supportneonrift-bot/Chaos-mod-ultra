@@ -1,0 +1,61 @@
+/* Chaos Effects - pagina oficial */
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 50% -100px, #3b0764 0%, #0b0614 55%) , #0b0614;
+  color:#f3efff; line-height:1.6; padding:0 18px 40px;
+}
+section { max-width:900px; margin:56px auto 0; }
+h2 { font-size:1.7rem; margin-bottom:16px; color:#c084fc; }
+.hero { text-align:center; padding:56px 0 8px; max-width:900px; margin:0 auto; }
+.logo { width:150px; height:150px; border-radius:50%; border:3px solid #a855f7;
+  box-shadow:0 0 45px rgba(168,85,247,.65); animation:float 3.5s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+.glitch { font-size:clamp(2.4rem,9vw,4.5rem); letter-spacing:2px; margin-top:18px; position:relative; }
+.glitch::before, .glitch::after { content:attr(data-text); position:absolute; left:0; right:0; }
+.glitch::before { color:#22d3ee; transform:translate(-3px,0); opacity:.75; animation:gl1 2.4s infinite steps(2); }
+.glitch::after { color:#f472b6; transform:translate(3px,0); opacity:.75; animation:gl2 1.9s infinite steps(2); }
+@keyframes gl1 { 0%,92%{clip-path:inset(0 0 100% 0)} 94%{clip-path:inset(10% 0 55% 0)} 98%{clip-path:inset(60% 0 8% 0)} }
+@keyframes gl2 { 0%,90%{clip-path:inset(0 0 100% 0)} 93%{clip-path:inset(45% 0 30% 0)} 97%{clip-path:inset(5% 0 78% 0)} }
+.tagline { font-size:1.3rem; font-weight:700; color:#f0abfc; }
+.sub { max-width:620px; margin:12px auto 0; color:#cfc6f5; }
+.buttons { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:26px; }
+.btn { display:inline-block; padding:14px 24px; border-radius:14px; font-weight:800;
+  text-decoration:none; border:none; cursor:pointer; font-size:1rem; transition:transform .15s; }
+.btn:active { transform:scale(.96); }
+.btn-download { background:linear-gradient(135deg,#a855f7,#ec4899); color:#fff;
+  box-shadow:0 8px 30px rgba(236,72,153,.45); }
+.btn-ghost { background:transparent; color:#c084fc; border:2px solid #7e22ce; }
+.meta { margin-top:16px; color:#9d8fd0; font-size:.92rem; }
+.simulator { text-align:center; background:rgba(88,28,135,.25); border:1px solid #7e22ce;
+  border-radius:20px; padding:28px 18px; }
+#sim-result { font-size:clamp(1.6rem,6vw,2.6rem); font-weight:900; min-height:1.4em;
+  margin:14px 0 18px; color:#fde68a; text-shadow:0 0 24px rgba(253,224,71,.5); }
+#sim-result.pop { animation:pop .35s ease; }
+@keyframes pop { 0%{transform:scale(.7) rotate(-2deg)} 60%{transform:scale(1.12) rotate(1deg)} 100%{transform:scale(1)} }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+.card { background:rgba(255,255,255,.05); border:1px solid rgba(192,132,252,.35);
+  border-radius:16px; padding:18px; }
+.card h3 { color:#f0abfc; margin-bottom:6px; }
+#search { width:100%; padding:14px 16px; border-radius:14px; border:2px solid #7e22ce;
+  background:#150a26; color:#fff; font-size:1rem; outline:none; }
+#search:focus { border-color:#ec4899; }
+#search-count { color:#9d8fd0; margin:10px 2px; font-size:.92rem; }
+.effects { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:10px; }
+.effect-card { background:rgba(255,255,255,.05); border:1px solid rgba(192,132,252,.25);
+  border-radius:12px; padding:11px 13px; font-weight:600; }
+.effect-num { color:#ec4899; font-weight:900; margin-right:8px; }
+.effect-card.hidden { display:none; }
+.steps { padding-left:22px; display:grid; gap:10px; }
+code { background:#241040; padding:2px 7px; border-radius:6px; color:#f0abfc; }
+.warning { background:rgba(220,38,38,.12); border:1px solid rgba(248,113,113,.5);
+  border-radius:20px; padding:24px; }
+.warning h2 { color:#fca5a5; }
+.changelog { background:rgba(255,255,255,.05); border-left:4px solid #a855f7;
+  border-radius:12px; padding:20px 24px; }
+.changelog ul { padding-left:20px; margin-top:8px; }
+details { background:rgba(255,255,255,.05); border:1px solid rgba(192,132,252,.3);
+  border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+summary { cursor:pointer; font-weight:700; }
+footer { text-align:center; margin-top:64px; color:#9d8fd0; }
+footer a { color:#c084fc; }

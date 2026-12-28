@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chaos Effects — Mod oficial</title>
+<meta name="description" content="85 efectos aleatorios de caos para Geometry Dash. Página oficial de Chaos Effects por Sprigatito.">
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="hero">
+  <img class="logo" src="logo.png" alt="Logo de Chaos Effects">
+  <h1 class="glitch" data-text="CHAOS EFFECTS">CHAOS EFFECTS</h1>
+  <p class="tagline">85 efectos aleatorios. Cero piedad.</p>
+  <p class="sub">Cada pocos segundos algo sale mal: la pantalla se da vuelta, la gravedad se invierte,
+  la música se convierte en ardilla o tu icono desaparece. Nunca sabes qué viene.</p>
+  <div class="buttons">
+    <a class="btn btn-download" href="https://github.com/supportneonrift-bot/Chaos-mod-ultra/releases/download/Chaos/sprigatito.chaos_effects.geode">⬇ Descargar v1.0.0 (.geode)</a>
+    <a class="btn btn-ghost" href="https://github.com/supportneonrift-bot/Chaos-mod-ultra" target="_blank">Ver código en GitHub</a>
+  </div>
+  <p class="meta">Geometry Dash 2.2091 · Geode · Android 64-bit · por <b>Sprigatito</b></p>
+</header>
+
+<section class="simulator">
+  <h2>🎲 Probador de caos</h2>
+  <p>Así se siente jugar: aprieta y que salga lo que salga.</p>
+  <div id="sim-result">¿Listo?</div>
+  <button id="sim-btn" class="btn btn-download">¡Efecto aleatorio!</button>
+</section>
+
+<section>
+  <h2>⚙️ Configuración</h2>
+  <div class="grid">
+    <div class="card"><h3>Cooldown</h3><p>Elige cada cuánto aparece un efecto, con tiempo mínimo y máximo.</p></div>
+    <div class="card"><h3>Duración</h3><p>Controla cuánto dura cada efecto antes de desaparecer.</p></div>
+    <div class="card"><h3>Efectos activos</h3><p>Decide cuántos efectos pueden estar activos al mismo tiempo.</p></div>
+    <div class="card"><h3>Aviso previo</h3><p>Segundos de aviso antes de que llegue el caos. O cero, si eres valiente.</p></div>
+    <div class="card"><h3>Uno por uno</h3><p>Cada uno de los 85 efectos se puede activar o desactivar por separado.</p></div>
+    <div class="card"><h3>Modo práctica</h3><p>Opción para apagar el caos en práctica y aprender el nivel tranquilo.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>💀 Los 85 efectos</h2>
+  <input id="search" type="search" placeholder="Buscar un efecto... (ej: gravedad)">
+  <p id="search-count"></p>
+  <div class="effects" id="effects">
+        <div class="effect-card"><span class="effect-num">01</span>Crash Game</div>
+        <div class="effect-card"><span class="effect-num">02</span>Kick Level</div>
+        <div class="effect-card"><span class="effect-num">03</span>Pantalla Negra</div>
+        <div class="effect-card"><span class="effect-num">04</span>Pantalla Blanca</div>
+        <div class="effect-card"><span class="effect-num">05</span>Gravedad Invertida</div>
+        <div class="effect-card"><span class="effect-num">06</span>Gravedad Baja</div>
+        <div class="effect-card"><span class="effect-num">07</span>Gravedad Alta</div>
+        <div class="effect-card"><span class="effect-num">08</span>Velocidad x1.6</div>
+        <div class="effect-card"><span class="effect-num">09</span>Cámara Lenta x0.5</div>
+        <div class="effect-card"><span class="effect-num">10</span>Bullet Time x0.25</div>
+        <div class="effect-card"><span class="effect-num">11</span>Espejo Horizontal</div>
+        <div class="effect-card"><span class="effect-num">12</span>Espejo Vertical</div>
+        <div class="effect-card"><span class="effect-num">13</span>Rotación Continua</div>
+        <div class="effect-card"><span class="effect-num">14</span>Cámara Ebria</div>
+        <div class="effect-card"><span class="effect-num">15</span>Terremoto</div>
+        <div class="effect-card"><span class="effect-num">16</span>Zoom Cercano</div>
+        <div class="effect-card"><span class="effect-num">17</span>Zoom Lejano</div>
+        <div class="effect-card"><span class="effect-num">18</span>Jugador Mini</div>
+        <div class="effect-card"><span class="effect-num">19</span>Jugador Gigante</div>
+        <div class="effect-card"><span class="effect-num">20</span>Jugador Invisible</div>
+        <div class="effect-card"><span class="effect-num">21</span>Estela Infinita</div>
+        <div class="effect-card"><span class="effect-num">22</span>Fondo Disco</div>
+        <div class="effect-card"><span class="effect-num">23</span>Escala de Grises</div>
+        <div class="effect-card"><span class="effect-num">24</span>Colores Invertidos</div>
+        <div class="effect-card"><span class="effect-num">25</span>Contraste Extremo</div>
+        <div class="effect-card"><span class="effect-num">26</span>Ocultar HUD</div>
+        <div class="effect-card"><span class="effect-num">27</span>Ocultar Barra %</div>
+        <div class="effect-card"><span class="effect-num">28</span>Fake 100%</div>
+        <div class="effect-card"><span class="effect-num">29</span>Fake 0%</div>
+        <div class="effect-card"><span class="effect-num">30</span>Silencio Total</div>
+        <div class="effect-card"><span class="effect-num">31</span>Audio Ardilla</div>
+        <div class="effect-card"><span class="effect-num">32</span>Audio Ultratumba</div>
+        <div class="effect-card"><span class="effect-num">33</span>Volumen Máximo</div>
+        <div class="effect-card"><span class="effect-num">34</span>Auto Jump</div>
+        <div class="effect-card"><span class="effect-num">35</span>Prohibido Saltar</div>
+        <div class="effect-card"><span class="effect-num">36</span>Controles Invertidos</div>
+        <div class="effect-card"><span class="effect-num">37</span>Física de Hielo</div>
+        <div class="effect-card"><span class="effect-num">38</span>Rebote Constante</div>
+        <div class="effect-card"><span class="effect-num">39</span>Noclip con Aguante</div>
+        <div class="effect-card"><span class="effect-num">40</span>Muerte Instantánea</div>
+        <div class="effect-card"><span class="effect-num">41</span>Checkpoint Spam</div>
+        <div class="effect-card"><span class="effect-num">42</span>Borrar Checkpoints</div>
+        <div class="effect-card"><span class="effect-num">43</span>Salto Temporal</div>
+        <div class="effect-card"><span class="effect-num">44</span>Cámara con Lag</div>
+        <div class="effect-card"><span class="effect-num">45</span>Visión Túnel</div>
+        <div class="effect-card"><span class="effect-num">46</span>Aspecto Retro</div>
+        <div class="effect-card"><span class="effect-num">47</span>HUD Inclinado</div>
+        <div class="effect-card"><span class="effect-num">48</span>Giro Loco Jugador</div>
+        <div class="effect-card"><span class="effect-num">49</span>Sumar Intentos +10</div>
+        <div class="effect-card"><span class="effect-num">50</span>Alerta Falsa</div>
+        <div class="effect-card"><span class="effect-num">51</span>Parpadeo de Pausa</div>
+        <div class="effect-card"><span class="effect-num">52</span>Tinte Neón</div>
+        <div class="effect-card"><span class="effect-num">53</span>Modo Visual Random</div>
+        <div class="effect-card"><span class="effect-num">54</span>Doble Caos x2</div>
+        <div class="effect-card"><span class="effect-num">55</span>Reroll Inmediato</div>
+        <div class="effect-card"><span class="effect-num">56</span>Pulso Espejo</div>
+        <div class="effect-card"><span class="effect-num">57</span>Zoom Cardíaco</div>
+        <div class="effect-card"><span class="effect-num">58</span>HUD en Órbita</div>
+        <div class="effect-card"><span class="effect-num">59</span>Jugador Elástico</div>
+        <div class="effect-card"><span class="effect-num">60</span>Niebla Sangre</div>
+        <div class="effect-card"><span class="effect-num">61</span>Niebla Ciber</div>
+        <div class="effect-card"><span class="effect-num">62</span>Estroboscópico</div>
+        <div class="effect-card"><span class="effect-num">63</span>Líneas CRT</div>
+        <div class="effect-card"><span class="effect-num">64</span>Franjas Cine</div>
+        <div class="effect-card"><span class="effect-num">65</span>HUD de Cabeza</div>
+        <div class="effect-card"><span class="effect-num">66</span>Micro Texto</div>
+        <div class="effect-card"><span class="effect-num">67</span>Mega Texto</div>
+        <div class="effect-card"><span class="effect-num">68</span>Audio Entrecortado</div>
+        <div class="effect-card"><span class="effect-num">69</span>Solo SFX</div>
+        <div class="effect-card"><span class="effect-num">70</span>Solo Música</div>
+        <div class="effect-card"><span class="effect-num">71</span>Tiempo Tembloroso</div>
+        <div class="effect-card"><span class="effect-num">72</span>Micro Congelación</div>
+        <div class="effect-card"><span class="effect-num">73</span>Viento Izquierda</div>
+        <div class="effect-card"><span class="effect-num">74</span>Viento Derecha</div>
+        <div class="effect-card"><span class="effect-num">75</span>Gravedad Loca</div>
+        <div class="effect-card"><span class="effect-num">76</span>Noclip Emergencia</div>
+        <div class="effect-card"><span class="effect-num">77</span>Sobrecarga Noclip</div>
+        <div class="effect-card"><span class="effect-num">78</span>Ráfaga Checkpoints</div>
+        <div class="effect-card"><span class="effect-num">79</span>Falsa Muerte</div>
+        <div class="effect-card"><span class="effect-num">80</span>Falsa Victoria</div>
+        <div class="effect-card"><span class="effect-num">81</span>Deriva Horizontal</div>
+        <div class="effect-card"><span class="effect-num">82</span>Deriva Vertical</div>
+        <div class="effect-card"><span class="effect-num">83</span>Parpadeo Jugador</div>
+        <div class="effect-card"><span class="effect-num">84</span>Triple Caos x3</div>
+        <div class="effect-card"><span class="effect-num">85</span>Purga Total</div>
+  </div>
+</section>
+
+<section>
+  <h2>📲 Cómo instalar</h2>
+  <ol class="steps">
+    <li>Descarga el archivo <code>sprigatito.chaos_effects.geode</code> con el botón de arriba.</li>
+    <li>Abre Geometry Dash con <b>Geode</b> instalado.</li>
+    <li>Entra al menú de Geode y busca la opción para instalar un mod desde archivo, o deja el <code>.geode</code> en la carpeta de mods de Geode.</li>
+    <li>Reinicia el juego, activa <b>Chaos Effects</b> y entra a un nivel.</li>
+    <li>Abre la configuración del mod (la tuerca) y ajusta el caos a tu gusto.</li>
+  </ol>
+</section>
+
+<section class="warning">
+  <h2>⚠️ Aviso</h2>
+  <p>Este mod incluye efectos destructivos opcionales (<b>Crash Game</b> y <b>Kick Level</b>) y
+  <b>luces parpadeantes</b>. Todo se puede desactivar en la configuración.
+  Si eres sensible a los flashes, apaga los efectos de estroboscopio antes de jugar.</p>
+</section>
+
+<section>
+  <h2>📜 Changelog</h2>
+  <div class="changelog">
+    <h3>v1.0.0 — Lanzamiento</h3>
+    <ul>
+      <li>85 efectos aleatorios de caos</li>
+      <li>Efectos de pantalla, jugador, gravedad, tiempo, audio y HUD</li>
+      <li>Noclip con aguante: se gasta con cada golpe</li>
+      <li>Doble Caos, Triple Caos, Reroll y Purga Total</li>
+      <li>Configuración completa: cooldown, duración, efectos activos y aviso</li>
+      <li>Cada efecto se puede activar o desactivar por separado</li>
+      <li>Opción para apagar el caos en modo práctica</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2>❓ Preguntas frecuentes</h2>
+  <details><summary>¿Es gratis?</summary><p>Sí, completamente gratis.</p></details>
+  <details><summary>¿Funciona en PC?</summary><p>Por ahora la v1.0.0 es para Android 64-bit. PC viene en una próxima versión.</p></details>
+  <details><summary>¿Por qué no está en el índice de Geode?</summary><p>Porque esta es su página oficial. Aquí siempre estará la versión más nueva.</p></details>
+  <details><summary>Un efecto me dejó la pantalla rara, ¿qué hago?</summary><p>Muere o reinicia el nivel y todo vuelve a la normalidad. También puedes apagar ese efecto en la configuración.</p></details>
+</section>
+
+<footer>
+  <p>Chaos Effects © Sprigatito · Hecho con caos y cariño</p>
+  <p><a href="https://github.com/supportneonrift-bot/Chaos-mod-ultra" target="_blank">GitHub</a></p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
