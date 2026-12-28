@@ -25,19 +25,4 @@ class $modify(ChaosPlayLayer, PlayLayer) {
         ChaosManager::get().clearAllEffects(this);
         PlayLayer::onQuit();
     }
-
-    void destroyPlayer(PlayerObject* player, GameObject* object) {
-        auto& chaos = ChaosManager::get();
-        if (chaos.isNoclipActive()) {
-            bool survived = chaos.handleNoclipCollision(this, player, object);
-            if (survived) {
-                return;
-            }
-            // Si no sobrevivió, handleNoclipCollision ya llamó
-            // a destroyPlayer por dentro, así que no lo llamamos de nuevo
-            return;
-        }
-
-        PlayLayer::destroyPlayer(player, object);
-    }
 };
