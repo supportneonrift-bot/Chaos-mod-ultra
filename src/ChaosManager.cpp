@@ -233,8 +233,12 @@ void ChaosManager::updateNoclipHud(PlayLayer* pl) {
 }
 void ChaosManager::tick(PlayLayer* pl, float dt) {
     auto mod = Mod::get();
-    if (!pl || !mod->getSettingValue<bool>("enabled")) return;
-    if (mod->getSettingValue<bool>("disable-in-practice") && pl->m_isPracticeMode) return;
+        if (!pl) return;
+    if (!mod->getSettingValue<bool>("enabled") ||
+        (mod->getSettingValue<bool>("disable-in-practice") && pl->m_isPracticeMode)) {
+        if (!m_active.empty() || m_noclip.active) clearAllEffects(pl);
+        return;
+    }
     if (m_noclip.hitCooldown > 0.0f) m_noclip.hitCooldown = std::max(0.0f, m_noclip.hitCooldown - dt);
     if (m_noclip.active) updateNoclipHud(pl);
     for (auto it = m_active.begin(); it != m_active.end();) {
