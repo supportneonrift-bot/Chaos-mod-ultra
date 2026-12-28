@@ -23,17 +23,3 @@ Mod de **efectos aleatorios estilo Chaos Mod** para **Geometry Dash** (`2.2091`)
   - Muestra un contador `NOCLIP: X%` en pantalla.
   - Si el nivel tiene demasiadas paredes y la carga llega a `0%`, se rompe el noclip y se ejecuta la muerte real.
 
-## Estructura del repositorio
-
-```text
-chaos-effects-gd/
-├── .github/
-│   └── workflows/
-│       └── build.yml
-├── src/
-│   ├── ChaosManager.hpp
-│   ├── ChaosManager.cpp
-│   └── main.cpp
-├── CMakeLists.txt
-├── mod.json
-└── README.md
