@@ -93,4 +93,4 @@ std::vector<EffectDefinition> ChaosManager::buildCatalog() {
         {ChaosEffectId::InvertColors,"effect-24-invert-colors","COLORES INVERTIDOS",1.0f,false,false},
         {ChaosEffectId::HighContrast,"effect-25-high-contrast","CONTRASTE EXTREMO",1.0f,false,false},
         {ChaosEffectId::HideHud,"effect-26-hide-hud","OCULTAR HUD",1.0f,false,false},
-        {ChaosEffectId::HideProgress,"effect-27-hide-progress","OCULTAR BARRA",1.0f,false,false},
+        {ChaosEffectId::HideProgress, "effect-27-hide-progress","SIN BARRA",1.0f,false,false},
