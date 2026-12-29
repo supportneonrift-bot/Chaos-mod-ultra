@@ -17,8 +17,8 @@ jobs:
           - name: Android32
             os: ubuntu-latest
             target: Android32
-          - name: Windows
-            os: windows-latest
+          - name: 【entity-Windows¦canonical_name=Windows】
+            os: 【entity-windows¦canonical_name=Windows】-latest
             target: Win64
     runs-on: ${{ matrix.config.os }}
     steps:
@@ -28,18 +28,46 @@ jobs:
         uses: geode-sdk/build-geode-mod@main
         with:
           target: ${{ matrix.config.target }}
-          combine: true
+          combine: false
+
+      - name: Upload platform build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.config.name }}
+          path: build/*.geode
 
   package:
     name: Package builds
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: geode-sdk/build-geode-mod/combine@main
-        id: build
+      - name: Download platform builds
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Merge into one .geode
+        run: |
+          python3 - << 'PY'
+          import zipfile, glob, os
+          files = sorted(glob.glob('artifacts/**/*.geode', recursive=True))
+          print('Encontrados:', files)
+          os.makedirs('build', exist_ok=True)
+          out = zipfile.ZipFile('build/sprigatito.chaos_effects.geode', 'w', zipfile.ZIP_DEFLATED)
+          seen = set()
+          for f in files:
+              z = zipfile.ZipFile(f)
+              for item in z.infolist():
+                  if item.filename in seen:
+                      continue
+                  seen.add(item.filename)
+                  out.writestr(item.filename, z.read(item.filename))
+                  print('Agregado:', item.filename)
+          out.close()
+          PY
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: ChaosEffects
-          path: ${{ steps.build.outputs.build-output }}
+          path: build/*.geode
