@@ -10,7 +10,7 @@ enum class ChaosEffectId {
     FlipScreenX, FlipScreenY, SpinScreen, DrunkCam, Earthquake,
     ZoomIn, ZoomOut, TinyPlayer, GiantPlayer, InvisiblePlayer,
     GhostTrail, DiscoBg, Grayscale, InvertColors, HighContrast,
-    HideHud, HideProgress, Fake100, Fake0, MuteAudio,
+    HideHud, HideBar, Fake100, Fake0, MuteAudio,
     PitchUp, PitchDown, EarrapeBoost, AutoJump, NoJump,
     ReverseInput, IcePhysics, BouncyFloor, NoclipLite, InstantDeath,
     CheckpointSpam, RemoveCheckpoints, TeleportForward, CameraLag, TunnelVision,
