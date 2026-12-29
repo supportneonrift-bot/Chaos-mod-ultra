@@ -12,7 +12,7 @@ enum class ChaosEffectId {
     GhostTrail, DiscoBg, Grayscale, InvertColors, HighContrast,
     HideHud, HideProgress, Fake100, Fake0, MuteAudio,
     PitchUp, PitchDown, EarrapeBoost, AutoJump, NoJump,
-    ReverseInput, IcePhysics, BouncyFloor, InstantDeath,
+    ReverseInput, IcePhysics, BouncyFloor, NoclipLite, InstantDeath,
     CheckpointSpam, RemoveCheckpoints, TeleportForward, CameraLag, TunnelVision,
     PixelVibe, TiltHud, SpinPlayer, DoubleAttempts, PopupSpam,
     PauseFlicker, NeonTint, RandomGamemode, DoubleChaos, RerollNow,
@@ -20,8 +20,9 @@ enum class ChaosEffectId {
     FogCyan, StrobeFlash, CrtScanlines, Letterbox, UpsideHud,
     TinyBanner, GiantBanner, AudioChop, MusicSwapMute, SfxSwapMute,
     HyperTimeJitter, MicroFreeze, WindLeft, WindRight, GravityFlipSpam,
-    CheckpointBurst, FakeDeathFlash, FakeVictoryBanner,
-    CameraDriftX, CameraDriftY, PlayerBlink, TripleChaos, CleanseAll
+    NoclipEmergency, NoclipOvercharge, CheckpointBurst, FakeDeathFlash,
+    FakeVictoryBanner, CameraDriftX, CameraDriftY, PlayerBlink,
+    TripleChaos, CleanseAll
 };
 
 struct EffectDefinition {
@@ -31,6 +32,13 @@ struct EffectDefinition {
     float durationMultiplier;
     bool destructive;
     bool instantOnly;
+};
+
+struct NoclipState {
+    bool active = false;
+    float charge = 100.0f;
+    float drainPerHit = 12.0f;
+    float hitCooldown = 0.0f;
 };
 
 struct ActiveEffect {
@@ -46,6 +54,8 @@ public:
     void tick(PlayLayer* pl, float dt);
     void triggerRandomEffect(PlayLayer* pl, int depth = 0);
     void clearAllEffects(PlayLayer* pl);
+    void setNoclipEnabled(PlayLayer* pl, bool enabled);
+    bool handleNoclipCollision(PlayLayer* pl, PlayerObject* player);
 
 private:
     ChaosManager();
@@ -56,9 +66,11 @@ private:
     void revertEffect(PlayLayer* pl, const EffectDefinition& def);
     void showBanner(PlayLayer* pl, const std::string& text, cocos2d::ccColor3B color);
     void rollNextCooldown();
+    void updateNoclipHud(PlayLayer* pl);
 
     std::vector<EffectDefinition> m_catalog;
     std::vector<ActiveEffect> m_active;
+    NoclipState m_noclip;
     std::mt19937 m_rng;
 
     float m_cooldown = 5.0f;
