@@ -16,6 +16,11 @@ class $modify(ChaosPlayLayer, PlayLayer) {
         ChaosManager::get().tick(this, dt);
     }
 
+    void destroyPlayer(PlayerObject* player, GameObject* object) {
+        if (ChaosManager::get().handleNoclipCollision(this, player)) return;
+        PlayLayer::destroyPlayer(player, object);
+    }
+
     void resetLevel() {
         PlayLayer::resetLevel();
         ChaosManager::get().resetForLevel(this);
