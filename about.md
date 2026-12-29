@@ -1,6 +1,6 @@
 # Chaos Effects
 
-**82 random effects. Zero mercy.**
+**85 random effects. Zero mercy.**
 
 Every few seconds, something goes wrong. Your screen flips, gravity inverts, the music turns into a squirrel, your icon disappears, or the game just decides you don't deserve to see the level anymore.
 
