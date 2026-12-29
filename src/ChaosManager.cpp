@@ -21,6 +21,7 @@ namespace {
     constexpr const char* TAG_CRT = "chaos-crt";
     constexpr const char* TAG_LETTERBOX = "chaos-letterbox";
     constexpr const char* TAG_BANNER = "chaos-banner";
+    constexpr const char* TAG_NOCLIP_BAR = "chaos-noclip-bar";
 
     struct SavedAudioState { bool captured = false; float musicVolume = 1.0f; float sfxVolume = 1.0f; };
     SavedAudioState g_audioState;
@@ -103,6 +104,7 @@ std::vector<EffectDefinition> ChaosManager::buildCatalog() {
         {ChaosEffectId::ReverseInput,"effect-36-reverse-input","CONTROLES INVERTIDOS",1.0f,false,false},
         {ChaosEffectId::IcePhysics,"effect-37-ice-physics","FISICA DE HIELO",1.0f,false,false},
         {ChaosEffectId::BouncyFloor,"effect-38-bouncy-floor","REBOTE CONSTANTE",1.0f,false,false},
+        {ChaosEffectId::NoclipLite,"effect-39-noclip-lite","NOCLIP CON AGUANTE",1.0f,false,false},
         {ChaosEffectId::InstantDeath,"effect-40-instant-death","MUERTE INSTANTANEA",0.0f,false,true},
         {ChaosEffectId::CheckpointSpam,"effect-41-checkpoint-spam","CHECKPOINT SPAM",0.0f,false,true},
         {ChaosEffectId::RemoveCheckpoints,"effect-42-remove-checkpoints","BORRAR CHECKPOINTS",0.0f,false,true},
@@ -135,10 +137,12 @@ std::vector<EffectDefinition> ChaosManager::buildCatalog() {
         {ChaosEffectId::MusicSwapMute,"effect-69-music-swap-mute","SOLO SFX",1.0f,false,false},
         {ChaosEffectId::SfxSwapMute,"effect-70-sfx-swap-mute","SOLO MUSICA",1.0f,false,false},
         {ChaosEffectId::HyperTimeJitter,"effect-71-hyper-time-jitter","TIEMPO TEMBLOROSO",0.7f,false,false},
-        {ChaosEffectId::MicroFreeze,"effect-72-micro-freeze","MICRO CONGELACION",0.0f,false,true},
+        {ChaosEffectId::MicroFreeze,"effect-72-micro-freeze","MICRO CONGELACION",0.15f,false,false},
         {ChaosEffectId::WindLeft,"effect-73-wind-left","VIENTO IZQUIERDA",1.0f,false,false},
         {ChaosEffectId::WindRight,"effect-74-wind-right","VIENTO DERECHA",1.0f,false,false},
         {ChaosEffectId::GravityFlipSpam,"effect-75-gravity-flip-spam","GRAVEDAD LOCA",0.8f,false,false},
+        {ChaosEffectId::NoclipEmergency,"effect-76-noclip-emergency","NOCLIP EMERGENCIA",0.6f,false,false},
+        {ChaosEffectId::NoclipOvercharge,"effect-77-noclip-overcharge","SOBRECARGA NOCLIP",1.0f,false,false},
         {ChaosEffectId::CheckpointBurst,"effect-78-checkpoint-burst","RAFAGA CHECKPOINTS",0.0f,false,true},
         {ChaosEffectId::FakeDeathFlash,"effect-79-fake-death-flash","FALSA MUERTE",0.0f,false,true},
         {ChaosEffectId::FakeVictoryBanner,"effect-80-fake-victory-banner","FALSA VICTORIA",0.0f,false,true},
@@ -174,6 +178,7 @@ void ChaosManager::resetForLevel(PlayLayer* pl) {
     rollNextCooldown();
 }
 void ChaosManager::clearAllEffects(PlayLayer* pl) {
+    setNoclipEnabled(pl, false);
     for (const auto& active : m_active) revertEffect(pl, active.def);
     m_active.clear();
     restoreAudio();
@@ -186,22 +191,26 @@ void ChaosManager::clearAllEffects(PlayLayer* pl) {
             pl->m_player1->releaseButton(PlayerButton::Jump);
         }
         if (pl->m_uiLayer) { pl->m_uiLayer->setVisible(true); pl->m_uiLayer->setRotation(0.0f); pl->m_uiLayer->setPosition({0.0f, 0.0f}); }
-        const char* tags[] = {TAG_BLACKOUT,TAG_WHITEOUT,TAG_GRAYSCALE,TAG_INVERT,TAG_CONTRAST,TAG_TUNNEL,TAG_PIXEL,TAG_NEON,TAG_DISCO,TAG_FOG_RED,TAG_FOG_CYAN,TAG_STROBE,TAG_CRT,TAG_LETTERBOX,TAG_BANNER};
+        const char* tags[] = {TAG_BLACKOUT,TAG_WHITEOUT,TAG_GRAYSCALE,TAG_INVERT,TAG_CONTRAST,TAG_TUNNEL,TAG_PIXEL,TAG_NEON,TAG_DISCO,TAG_FOG_RED,TAG_FOG_CYAN,TAG_STROBE,TAG_CRT,TAG_LETTERBOX,TAG_BANNER,TAG_NOCLIP_BAR};
         for (const char* t : tags) removeScreenTintLayer(pl, t);
     }
-    CCDirector::sharedDirector()->getScheduler()->setTimeScale(1.0f);
+    if (pl) pl->m_timewarp = 1.0f;
 }
 void ChaosManager::tick(PlayLayer* pl, float dt) {
     auto mod = Mod::get();
     if (!pl) return;
     if (!mod->getSettingValue<bool>("enabled") ||
         (mod->getSettingValue<bool>("disable-in-practice") && pl->m_isPracticeMode)) {
-        if (!m_active.empty()) clearAllEffects(pl);
+        if (!m_active.empty() || m_noclip.active) clearAllEffects(pl);
         return;
     }
     for (auto it = m_active.begin(); it != m_active.end();) {
         it->remaining -= dt;
         switch (it->def.id) {
+            case ChaosEffectId::HyperSpeed: pl->m_timewarp = 1.6f; break;
+            case ChaosEffectId::SlowMo: pl->m_timewarp = 0.5f; break;
+            case ChaosEffectId::BulletTime: pl->m_timewarp = 0.25f; break;
+            case ChaosEffectId::MicroFreeze: pl->m_timewarp = 0.05f; break;
             case ChaosEffectId::DiscoBg: {
                 m_discoTimer += dt * 4.0f;
                 ccColor4B col = {static_cast<GLubyte>((std::sin(m_discoTimer)*0.5f+0.5f)*255),
@@ -243,7 +252,7 @@ void ChaosManager::tick(PlayLayer* pl, float dt) {
                         engine->setBackgroundMusicVolume(engine->getBackgroundMusicVolume() > 0.1f ? 0.0f : 1.0f); } break;
             case ChaosEffectId::HyperTimeJitter: {
                 std::uniform_real_distribution<float> jitter(0.55f, 1.55f);
-                CCDirector::sharedDirector()->getScheduler()->setTimeScale(jitter(m_rng)); break; }
+                pl->m_timewarp = jitter(m_rng); break; }
             case ChaosEffectId::WindLeft:
                 if (pl->m_player1) pl->m_player1->setPositionX(pl->m_player1->getPositionX() - dt * 110.0f); break;
             case ChaosEffectId::WindRight:
@@ -260,6 +269,10 @@ void ChaosManager::tick(PlayLayer* pl, float dt) {
             default: break;
         }
         if (it->remaining <= 0.0f) { revertEffect(pl, it->def); it = m_active.erase(it); } else ++it;
+    }
+    if (m_noclip.active) {
+        if (m_noclip.hitCooldown > 0.0f) m_noclip.hitCooldown -= dt;
+        updateNoclipHud(pl);
     }
     float warnSec = static_cast<float>(mod->getSettingValue<double>("warning-seconds"));
     if (m_warning > 0.0f) {
@@ -297,7 +310,6 @@ void ChaosManager::triggerRandomEffect(PlayLayer* pl, int depth) {
 }
 void ChaosManager::applyEffect(PlayLayer* pl, const EffectDefinition& def) {
     if (!pl) return;
-    auto* scheduler = CCDirector::sharedDirector()->getScheduler();
     auto* engine = FMODAudioEngine::sharedEngine();
     auto* p1 = pl->m_player1;
     switch (def.id) {
@@ -308,9 +320,9 @@ void ChaosManager::applyEffect(PlayLayer* pl, const EffectDefinition& def) {
         case ChaosEffectId::InvertGravity: if (p1) p1->flipGravity(!p1->m_isUpsideDown, true); break;
         case ChaosEffectId::LowGravity: if (p1) p1->m_gravityMod = 0.55; break;
         case ChaosEffectId::HighGravity: if (p1) p1->m_gravityMod = 1.75; break;
-        case ChaosEffectId::HyperSpeed: scheduler->setTimeScale(1.6f); break;
-        case ChaosEffectId::SlowMo: scheduler->setTimeScale(0.5f); break;
-        case ChaosEffectId::BulletTime: scheduler->setTimeScale(0.25f); break;
+        case ChaosEffectId::HyperSpeed: pl->m_timewarp = 1.6f; break;
+        case ChaosEffectId::SlowMo: pl->m_timewarp = 0.5f; break;
+        case ChaosEffectId::BulletTime: pl->m_timewarp = 0.25f; break;
         case ChaosEffectId::FlipScreenX: pl->setScaleX(-std::abs(pl->getScaleX())); break;
         case ChaosEffectId::FlipScreenY: pl->setScaleY(-std::abs(pl->getScaleY())); break;
         case ChaosEffectId::SpinScreen: m_spinAngle = pl->getRotation(); break;
@@ -322,119 +334,4 @@ void ChaosManager::applyEffect(PlayLayer* pl, const EffectDefinition& def) {
         case ChaosEffectId::InvisiblePlayer: if (p1) p1->setVisible(false); break;
         case ChaosEffectId::GhostTrail: if (p1) p1->setOpacity(110); break;
         case ChaosEffectId::DiscoBg: m_discoTimer = 0.0f; addScreenTintLayer(pl, TAG_DISCO, {255,0,180,70}, 914); break;
-        case ChaosEffectId::Grayscale: addScreenTintLayer(pl, TAG_GRAYSCALE, {128,128,128,145}, 920); break;
-        case ChaosEffectId::InvertColors: addScreenTintLayer(pl, TAG_INVERT, {255,255,255,110}, 921); break;
-        case ChaosEffectId::HighContrast: addScreenTintLayer(pl, TAG_CONTRAST, {20,20,20,120}, 922); break;
-        case ChaosEffectId::HideHud: if (pl->m_uiLayer) pl->m_uiLayer->setVisible(false); break;
-        case ChaosEffectId::HideProgress: if (pl->m_progressBar) pl->m_progressBar->setVisible(false); break;
-        case ChaosEffectId::Fake100: if (pl->m_percentageLabel) pl->m_percentageLabel->setString("100.00%"); break;
-        case ChaosEffectId::Fake0: if (pl->m_percentageLabel) pl->m_percentageLabel->setString("0.00%"); break;
-        case ChaosEffectId::MuteAudio: captureAudioIfNeeded(); if (engine) { engine->setBackgroundMusicVolume(0.0f); engine->setEffectsVolume(0.0f); } break;
-        case ChaosEffectId::PitchUp: captureAudioIfNeeded(); if (engine && engine->m_globalChannel) engine->m_globalChannel->setPitch(1.45f); break;
-        case ChaosEffectId::PitchDown: captureAudioIfNeeded(); if (engine && engine->m_globalChannel) engine->m_globalChannel->setPitch(0.65f); break;
-        case ChaosEffectId::EarrapeBoost: captureAudioIfNeeded(); if (engine) { engine->setBackgroundMusicVolume(1.0f); engine->setEffectsVolume(1.0f); } break;
-        case ChaosEffectId::AutoJump: if (p1) p1->pushButton(PlayerButton::Jump); break;
-        case ChaosEffectId::NoJump: if (p1) p1->releaseButton(PlayerButton::Jump); break;
-        case ChaosEffectId::ReverseInput: break;
-        case ChaosEffectId::IcePhysics: if (p1) p1->setColor({150, 220, 255}); break;
-        case ChaosEffectId::BouncyFloor: if (p1) p1->setPositionY(p1->getPositionY() + 35.0f); break;
-        case ChaosEffectId::InstantDeath: if (p1) pl->destroyPlayer(p1, nullptr); break;
-        case ChaosEffectId::CheckpointSpam: pl->markCheckpoint(); break;
-        case ChaosEffectId::RemoveCheckpoints: if (auto* last = pl->getLastCheckpoint()) pl->removeCheckpoint(last); break;
-        case ChaosEffectId::TeleportForward: if (p1) { auto pos = p1->getPosition(); p1->setPosition({pos.x + 180.0f, pos.y}); } break;
-        case ChaosEffectId::CameraLag: pl->runAction(CCMoveBy::create(0.25f, {-45.0f, 0.0f})); break;
-        case ChaosEffectId::TunnelVision: addScreenTintLayer(pl, TAG_TUNNEL, {0,0,0,175}, 930); pl->runAction(CCScaleTo::create(0.2f, 1.22f)); break;
-        case ChaosEffectId::PixelVibe: addScreenTintLayer(pl, TAG_PIXEL, {255,255,255,45}, 925); pl->setScale(std::abs(pl->getScale()) * 0.85f); break;
-        case ChaosEffectId::TiltHud: if (pl->m_uiLayer) pl->m_uiLayer->setRotation(12.0f); break;
-        case ChaosEffectId::SpinPlayer: if (p1) p1->setRotation(p1->getRotation() + 45.0f); break;
-        case ChaosEffectId::DoubleAttempts: showBanner(pl, "+10 INTENTOS (FAKE)", {255, 210, 60}); break;
-        case ChaosEffectId::PopupSpam: FLAlertLayer::create("CHAOS MOD", "Se detecto un bug imaginario en tu nivel.", "OK")->show(); break;
-        case ChaosEffectId::PauseFlicker: break;
-        case ChaosEffectId::NeonTint: addScreenTintLayer(pl, TAG_NEON, {255,0,180,70}, 915); break;
-        case ChaosEffectId::RandomGamemode: if (p1) { std::uniform_int_distribution<int> d(0, 7); g_savedVisualMode = d(m_rng); p1->togglePlayerScale(g_savedVisualMode % 2 == 1, false); } break;
-        case ChaosEffectId::DoubleChaos: triggerRandomEffect(pl, 1); triggerRandomEffect(pl, 1); break;
-        case ChaosEffectId::RerollNow: clearAllEffects(pl); triggerRandomEffect(pl, 1); break;
-        case ChaosEffectId::MirrorPulse: case ChaosEffectId::ZoomPulse: case ChaosEffectId::HudOrbit:
-        case ChaosEffectId::PlayerShrinkPulse: case ChaosEffectId::CameraDriftX:
-        case ChaosEffectId::CameraDriftY: case ChaosEffectId::PlayerBlink: m_pulseTimer = 0.0f; break;
-        case ChaosEffectId::FogRed: addScreenTintLayer(pl, TAG_FOG_RED, {220,20,40,95}, 918); break;
-        case ChaosEffectId::FogCyan: addScreenTintLayer(pl, TAG_FOG_CYAN, {0,220,255,85}, 918); break;
-        case ChaosEffectId::StrobeFlash: addScreenTintLayer(pl, TAG_STROBE, {255,255,255,190}, 994); break;
-        case ChaosEffectId::CrtScanlines: addScreenTintLayer(pl, TAG_CRT, {15,35,25,75}, 926); break;
-        case ChaosEffectId::Letterbox: addScreenTintLayer(pl, TAG_LETTERBOX, {0,0,0,140}, 940); break;
-        case ChaosEffectId::UpsideHud: if (pl->m_uiLayer) pl->m_uiLayer->setRotation(180.0f); break;
-        case ChaosEffectId::TinyBanner: showBanner(pl, "psst... caos", {200, 200, 255}); break;
-        case ChaosEffectId::GiantBanner: showBanner(pl, "CAOS MAXIMO!!", {255, 80, 180}); break;
-        case ChaosEffectId::AudioChop: captureAudioIfNeeded(); m_chopTimer = 0.0f; break;
-        case ChaosEffectId::MusicSwapMute: captureAudioIfNeeded(); if (engine) engine->setBackgroundMusicVolume(0.0f); break;
-        case ChaosEffectId::SfxSwapMute: captureAudioIfNeeded(); if (engine) engine->setEffectsVolume(0.0f); break;
-        case ChaosEffectId::HyperTimeJitter: break;
-        case ChaosEffectId::MicroFreeze: scheduler->setTimeScale(0.05f); break;
-        case ChaosEffectId::WindLeft: case ChaosEffectId::WindRight: break;
-        case ChaosEffectId::GravityFlipSpam: m_gravSpamTimer = 0.0f; break;
-        case ChaosEffectId::CheckpointBurst: for (int i = 0; i < 3; ++i) pl->markCheckpoint(); break;
-        case ChaosEffectId::FakeDeathFlash: addScreenTintLayer(pl, TAG_WHITEOUT, {255,40,40,180}, 996); break;
-        case ChaosEffectId::FakeVictoryBanner: showBanner(pl, "LEVEL COMPLETE! (MENTIRA)", {90, 255, 130}); break;
-        case ChaosEffectId::TripleChaos: triggerRandomEffect(pl, 1); triggerRandomEffect(pl, 1); triggerRandomEffect(pl, 1); break;
-        case ChaosEffectId::CleanseAll: clearAllEffects(pl); break;
-    }
-}
-void ChaosManager::revertEffect(PlayLayer* pl, const EffectDefinition& def) {
-    if (!pl) return;
-    auto* scheduler = CCDirector::sharedDirector()->getScheduler();
-    auto* p1 = pl->m_player1;
-    switch (def.id) {
-        case ChaosEffectId::Blackout: removeScreenTintLayer(pl, TAG_BLACKOUT); break;
-        case ChaosEffectId::Whiteout: removeScreenTintLayer(pl, TAG_WHITEOUT); break;
-        case ChaosEffectId::InvertGravity: if (p1) p1->flipGravity(false, true); break;
-        case ChaosEffectId::LowGravity: case ChaosEffectId::HighGravity: if (p1) p1->m_gravityMod = 1.0; break;
-        case ChaosEffectId::HyperSpeed: case ChaosEffectId::SlowMo:
-        case ChaosEffectId::BulletTime: case ChaosEffectId::HyperTimeJitter: scheduler->setTimeScale(1.0f); break;
-        case ChaosEffectId::FlipScreenX: pl->setScaleX(std::abs(pl->getScaleX())); break;
-        case ChaosEffectId::FlipScreenY: pl->setScaleY(std::abs(pl->getScaleY())); break;
-        case ChaosEffectId::SpinScreen: case ChaosEffectId::DrunkCam: pl->setRotation(0.0f); break;
-        case ChaosEffectId::Earthquake: case ChaosEffectId::CameraLag:
-        case ChaosEffectId::CameraDriftX: case ChaosEffectId::CameraDriftY: pl->setPosition({0.0f, 0.0f}); break;
-        case ChaosEffectId::ZoomIn: case ChaosEffectId::ZoomOut: case ChaosEffectId::PixelVibe:
-        case ChaosEffectId::MirrorPulse: case ChaosEffectId::ZoomPulse:
-            pl->runAction(CCScaleTo::create(0.2f, 1.0f)); pl->setPosition({0.0f, 0.0f}); break;
-        case ChaosEffectId::TinyPlayer: case ChaosEffectId::GiantPlayer: if (p1) p1->setScale(g_savedPlayerScale); break;
-        case ChaosEffectId::InvisiblePlayer: if (p1) p1->setVisible(true); break;
-        case ChaosEffectId::GhostTrail: if (p1) p1->setOpacity(255); break;
-        case ChaosEffectId::DiscoBg: removeScreenTintLayer(pl, TAG_DISCO); break;
-        case ChaosEffectId::HighContrast: removeScreenTintLayer(pl, TAG_CONTRAST); break;
-        case ChaosEffectId::NeonTint: removeScreenTintLayer(pl, TAG_NEON); break;
-        case ChaosEffectId::Grayscale: removeScreenTintLayer(pl, TAG_GRAYSCALE); break;
-        case ChaosEffectId::InvertColors: removeScreenTintLayer(pl, TAG_INVERT); break;
-        case ChaosEffectId::HideHud: if (pl->m_uiLayer) pl->m_uiLayer->setVisible(true); break;
-        case ChaosEffectId::HideProgress: if (pl->m_progressBar) pl->m_progressBar->setVisible(true); break;
-        case ChaosEffectId::MuteAudio: case ChaosEffectId::PitchUp: case ChaosEffectId::PitchDown:
-        case ChaosEffectId::EarrapeBoost: case ChaosEffectId::AudioChop:
-        case ChaosEffectId::MusicSwapMute: case ChaosEffectId::SfxSwapMute: restoreAudio(); break;
-        case ChaosEffectId::AutoJump: if (p1) p1->releaseButton(PlayerButton::Jump); break;
-        case ChaosEffectId::IcePhysics: if (p1) p1->setColor({255, 255, 255}); break;
-        case ChaosEffectId::TunnelVision: removeScreenTintLayer(pl, TAG_TUNNEL); pl->runAction(CCScaleTo::create(0.2f, 1.0f)); break;
-        case ChaosEffectId::TiltHud: case ChaosEffectId::UpsideHud: case ChaosEffectId::HudOrbit:
-            if (pl->m_uiLayer) { pl->m_uiLayer->setRotation(0.0f); pl->m_uiLayer->setPosition({0.0f, 0.0f}); } break;
-        case ChaosEffectId::SpinPlayer: if (p1) p1->setRotation(0.0f); break;
-        case ChaosEffectId::PlayerShrinkPulse: case ChaosEffectId::PlayerBlink:
-            if (p1) { p1->setScale(1.0f); p1->setVisible(true); } break;
-        case ChaosEffectId::FogRed: removeScreenTintLayer(pl, TAG_FOG_RED); break;
-        case ChaosEffectId::FogCyan: removeScreenTintLayer(pl, TAG_FOG_CYAN); break;
-        case ChaosEffectId::StrobeFlash: removeScreenTintLayer(pl, TAG_STROBE); break;
-        case ChaosEffectId::CrtScanlines: removeScreenTintLayer(pl, TAG_CRT); break;
-        case ChaosEffectId::Letterbox: removeScreenTintLayer(pl, TAG_LETTERBOX); break;
-        default: break;
-    }
-}
-void ChaosManager::showBanner(PlayLayer* pl, const std::string& text, ccColor3B color) {
-    if (!pl || !Mod::get()->getSettingValue<bool>("show-banner")) return;
-    auto winSize = CCDirector::sharedDirector()->getWinSize();
-    auto bannerId = fullTag(TAG_BANNER);
-    if (auto prev = pl->getChildByID(bannerId)) prev->removeFromParent();
-    auto label = CCLabelBMFont::create(text.c_str(), "bigFont.fnt");
-    label->setID(bannerId); label->setScale(0.65f); label->setColor(color);
-    label->setPosition({winSize.width * 0.5f, winSize.height - 42.0f});
-    pl->addChild(label, 1000);
-    label->runAction(CCSequence::create(CCDelayTime::create(2.2f), CCFadeOut::create(0.4f), CCRemoveSelf::create(), nullptr));
-}
+        case ChaosEffectId::Grayscale: addScreenTintLayer(pl, TAG_GRAYSCALE, {128
