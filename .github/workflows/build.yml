@@ -17,8 +17,8 @@ jobs:
           - name: Android32
             os: ubuntu-latest
             target: Android32
-          - name: 【entity-Windows¦canonical_name=Windows】
-            os: 【entity-windows¦canonical_name=Windows】-latest
+          - name: Win
+            os: windows-latest
             target: Win64
     runs-on: ${{ matrix.config.os }}
     steps:
@@ -26,7 +26,7 @@ jobs:
 
       - name: Build the mod
         uses: geode-sdk/build-geode-mod@main
-        with:
+        with:b
           target: ${{ matrix.config.target }}
           combine: false
 
