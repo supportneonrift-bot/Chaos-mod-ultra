@@ -26,7 +26,7 @@ jobs:
 
       - name: Build the mod
         uses: geode-sdk/build-geode-mod@main
-        with:b
+        with:
           target: ${{ matrix.config.target }}
           combine: false
 
