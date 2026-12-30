@@ -1,3 +1,14 @@
+# v1.0.3
+- Fixed Audio Ardilla (chipmunk pitch) not affecting the music
+- Fixed Audio Ultratumba (deep pitch) the same way
+- Fixed screen tint effects (blackout, fog, strobe, disco and more) scrolling away with the camera instead of covering the screen
+- Fixed Fake 100% and Fake 0% being overwritten instantly
+- Fixed Invisible Player, Hide HUD, Tilted HUD, Wind, Ice Physics, Bouncy Floor, Max Volume, Micro Text and Mega Text
+- Reverse Controls now actually does something
+- Checkpoint effects now only appear in practice mode, where checkpoints actually work
+- Double Chaos and Triple Chaos can no longer roll themselves or cancel themselves out
+- Thanks to Eggletsky for testing the mod live on TikTok and finding the bugs
+
 # v1.0.2
 - Now works on Windows (and Linux via Wine/Proton)
 - Android 32-bit support
