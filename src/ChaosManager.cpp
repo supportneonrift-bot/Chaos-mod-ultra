@@ -101,7 +101,7 @@ std::vector<EffectDefinition> ChaosManager::buildCatalog() {
         {ChaosEffectId::InvertColors,"effect-24-invert-colors","COLORES INVERTIDOS",1.0f,false,false},
         {ChaosEffectId::HighContrast,"effect-25-high-contrast","CONTRASTE EXTREMO",1.0f,false,false},
         {ChaosEffectId::HideHud,"effect-26-hide-hud","OCULTAR HUD",1.0f,false,false},
-        {ChaosEffectId::HideBar,"effect-27-hide-progress","OCULTAR BARRA %",1.0f,false,false},
+        {ChaosEffectId::HideProgress,"effect-27-hide-progress","OCULTAR BARRA %",1.0f,false,false},
         {ChaosEffectId::Fake100,"effect-28-fake-100","FAKE 100%",1.0f,false,false},
         {ChaosEffectId::Fake0,"effect-29-fake-0","FAKE 0%",1.0f,false,false},
         {ChaosEffectId::MuteAudio,"effect-30-mute-audio","SILENCIO TOTAL",1.0f,false,false},
@@ -196,7 +196,6 @@ void ChaosManager::clearAllEffects(PlayLayer* pl) {
             pl->m_player1->releaseButton(PlayerButton::Jump);
         }
         if (pl->m_uiLayer) { pl->m_uiLayer->setVisible(true); pl->m_uiLayer->setRotation(0.0f); pl->m_uiLayer->setPosition({0.0f, 0.0f}); }
-        const char* tags[] = {TAG_BLACKOUT, TAG_WHITEOUT, TAG_GRAYSCALE, TAG_INVERT, TAG_CONTRAST, TAG_TUNNEL, TAG_PIXEL, TAG_NEON, TAG_DISCO, TAG_FOG_RED, TAG_FOG_CYAN, TAG_STROBE, TAG_CRT, TAG_LETTERBOX, TAG_BANNER};
         for (const char* t : tags) removeScreenTintLayer(pl, t);
     }
     CCDirector::sharedDirector()->getScheduler()->setTimeScale(1.0f);
@@ -336,7 +335,7 @@ void ChaosManager::applyEffect(PlayLayer* pl, const EffectDefinition& def) {
         case ChaosEffectId::InvertColors: addScreenTintLayer(pl, TAG_INVERT, {255,255,255,110}, 921); break;
         case ChaosEffectId::HighContrast: addScreenTintLayer(pl, TAG_CONTRAST, {20,20,20,120}, 922); break;
         case ChaosEffectId::HideHud: if (pl->m_uiLayer) pl->m_uiLayer->setVisible(false); break;
-        case ChaosEffectId::HideBar: if (pl->m_progressBar) pl->m_progressBar->setVisible(false); break;
+        case ChaosEffectId::HideProgress: if (pl->m_progressBar) pl->m_progressBar->setVisible(false); break;
         case ChaosEffectId::Fake100: if (pl->m_percentageLabel) pl->m_percentageLabel->setString("100.00%"); break;
         case ChaosEffectId::Fake0: if (pl->m_percentageLabel) pl->m_percentageLabel->setString("0.00%"); break;
         case ChaosEffectId::MuteAudio: captureAudioIfNeeded(); if (engine) { engine->setBackgroundMusicVolume(0.0f); engine->setEffectsVolume(0.0f); } break;
@@ -417,7 +416,7 @@ void ChaosManager::revertEffect(PlayLayer* pl, const EffectDefinition& def) {
         case ChaosEffectId::Grayscale: removeScreenTintLayer(pl, TAG_GRAYSCALE); break;
         case ChaosEffectId::InvertColors: removeScreenTintLayer(pl, TAG_INVERT); break;
         case ChaosEffectId::HideHud: if (pl->m_uiLayer) pl->m_uiLayer->setVisible(true); break;
-        case ChaosEffectId::HideBar: if (pl->m_progressBar) pl->m_progressBar->setVisible(true); break;
+        case ChaosEffectId::HideProgress: if (pl->m_progressBar) pl->m_progressBar->setVisible(true); break;
         case ChaosEffectId::MuteAudio: case ChaosEffectId::PitchUp: case ChaosEffectId::PitchDown:
         case ChaosEffectId::EarrapeBoost: case ChaosEffectId::AudioChop:
         case ChaosEffectId::MusicSwapMute: case ChaosEffectId::SfxSwapMute: restoreAudio(); break;
@@ -447,4 +446,16 @@ void ChaosManager::showBanner(PlayLayer* pl, const std::string& text, ccColor3B 
     label->setPosition({winSize.width * 0.5f, winSize.height - 42.0f});
     pl->addChild(label, 1000);
     label->runAction(CCSequence::create(CCDelayTime::create(2.2f), CCFadeOut::create(0.4f), CCRemoveSelf::create(), nullptr));
+}
+
+bool ChaosManager::handleNoclipCollision(PlayLayer* pl, PlayerObject* player) {
+    if (!pl || !player) return false;
+    for (const auto& active : m_active) {
+        if (active.def.id == ChaosEffectId::NoclipLite ||
+            active.def.id == ChaosEffectId::NoclipEmergency ||
+            active.def.id == ChaosEffectId::NoclipOvercharge) {
+            return true;
+        }
+    }
+    return false;
 }
