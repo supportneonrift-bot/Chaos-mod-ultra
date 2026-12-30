@@ -35,4 +35,13 @@ Chaos can also be disabled in practice mode if you actually want to learn the le
 
 ---
 
+## Releases
+
+- **First release:** v1.0.0
+- **Latest release:** v1.0.3
+
+Special thanks to **Eggletsky**, who tested the mod live on TikTok and found that the chipmunk audio effect was not working. Fixed in v1.0.3.
+
+---
+
 *Made by Sprigatito. Good luck, you'll need it.*
