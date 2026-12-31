@@ -14,7 +14,7 @@ enum class ChaosEffectId {
     CameraLag, Earthquake, DrunkCam, MirrorPulse, Grayscale, InvertColors,
     HighContrast, TunnelVision, PixelVibe, NeonTint, DiscoBg, FogRed, FogCyan,
     StrobeFlash, CrtScanlines, Letterbox, GiantBanner, TinyBanner, HideHud,
-    HideProgress, HideBar, TiltHud, UpsideHud, HudOrbit, Fake100, Fake0,
+    HideBar, TiltHud, UpsideHud, HudOrbit, Fake100, Fake0,
     FakeVictoryBanner, FakeDeathFlash, InvisiblePlayer, PlayerBlink,
     GiantPlayer, TinyPlayer, PlayerShrinkPulse, SpinPlayer, GhostTrail,
     NoJump, AutoJump, ReverseInput, BouncyFloor, IcePhysics, WindLeft,
