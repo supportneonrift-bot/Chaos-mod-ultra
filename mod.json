@@ -8,6 +8,11 @@
     "id": "sprigatito.chaos_effects",
     "name": "Chaos Effects",
     "developer": "HelloImDani123",
+    "links": {
+    "homepage": "https://supportneonrift-bot.github.io/Chaos-mod-ultra/",
+    "source": "https://github.com/supportneonrift-bot/Chaos-mod-ultra",
+    "community": "https://discord.gg/YZaYvrCsuB"
+},
     "description": "85 efectos aleatorios para Geometry Dash: crash, kick, black screen, noclip con aguante, físicas, cámara y más. Primera release: 27/12/2026. Última release v1.0.3: 30/12/2026. Probado en vivo por Eggletsky.",
     "about": "about.md",
     "changelog": "changelog.md",
