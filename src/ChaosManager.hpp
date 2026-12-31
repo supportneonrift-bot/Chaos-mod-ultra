@@ -56,12 +56,12 @@ public:
     void tick(PlayLayer* pl, float dt);
     void resetForLevel(PlayLayer* pl);
     void clearAllEffects(PlayLayer* pl);
-    bool handleNoclipCollision(PlayLayer* pl, PlayerObject* player, GameObject* obj = nullptr);
+    bool handleNoclipCollision(PlayLayer* pl, PlayerObject* player);
     void triggerRandomEffect(PlayLayer* pl, int depth = 0);
     void applyEffect(PlayLayer* pl, const EffectDefinition& def);
     void revertEffect(PlayLayer* pl, const EffectDefinition& def);
     void showBanner(PlayLayer* pl, const std::string& text, ccColor3B color);
-    void setNoclipEnabled(PlayLayer* pl, bool enabled, float drainPerHit = 0.0f);
+    void setNoclipEnabled(PlayLayer* pl, bool enabled);
     void updateNoclipHud(PlayLayer* pl);
 
 private:
