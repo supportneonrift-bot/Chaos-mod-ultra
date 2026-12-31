@@ -94,7 +94,7 @@ std::vector<EffectDefinition> ChaosManager::buildCatalog() {
         {ChaosEffectId::InvertColors,"effect-24-invert-colors","COLORES INVERTIDOS",1.0f,false,false},
         {ChaosEffectId::HighContrast,"effect-25-high-contrast","CONTRASTE EXTREMO",1.0f,false,false},
         {ChaosEffectId::HideHud,"effect-26-hide-hud","OCULTAR HUD",1.0f,false,false},
-        {ChaosEffectId::HideBar,"effect-27-hide-progress","SIN BARRA",1.0f,false,false},
+        {ChaosEffectId::HideBar,"effect-27-hide-bar","SIN BARRA",1.0f,false,false},
         {ChaosEffectId::Fake100,"effect-28-fake-100","FAKE 100%",1.0f,false,false},
         {ChaosEffectId::Fake0,"effect-29-fake-0","FAKE 0%",1.0f,false,false},
         {ChaosEffectId::MuteAudio,"effect-30-mute-audio","SILENCIO TOTAL",1.0f,false,false},
